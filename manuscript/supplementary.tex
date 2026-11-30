@@ -1,0 +1,45 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm]{geometry}
+\usepackage{amsmath,booktabs,graphicx,tabularx,array,placeins}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=blue]{hyperref}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thetable}{S\arabic{table}}
+\newcommand{\figfile}[1]{\IfFileExists{figures/#1.pdf}{\includegraphics[width=\linewidth,height=.73\textheight,keepaspectratio]{figures/#1.pdf}}{\fbox{\parbox[c][25mm][c]{.93\linewidth}{\centering Figure file to be supplied: \texttt{\detokenize{#1.pdf}}}}}}
+\title{Supplementary material: FARE-Dengue}
+\date{}
+\begin{document}\maketitle
+\section{Simulation assumptions and reproducibility}
+The original generator (included in \texttt{generator/}) produces independent fictional encounters and uses a latent risk variable to link symptoms, laboratory markers and severe outcomes. The original 100,000-record dataset was generated with seed 20261128. Independent replication used 30 new seeds; the structural scenarios reused corresponding seeds across scenarios. No model refitting occurred. The complete locally generated analysis scripts and CSV outputs should accompany the archival release; this supplement reports the numerical results available in the execution logs.
+\begin{table}[htbp]\centering\small\caption{Structural perturbations relative to the original synthetic mechanism. All changes are hypothetical and not clinically estimated.}\label{tab:perturb}\begin{tabularx}{\linewidth}{@{}p{.28\linewidth}X@{}}\toprule Scenario&Change\\\midrule
+S0 Reference&Original generator unchanged.\\
+S1 Rural delay&Poisson rural coefficient 0.7 to 1.4.\\
+S2 Severity surge&Four severe-manifestation logit intercepts increased by 0.4: $-4.7,-5.3,-5.1,-5.2$ become $-4.3,-4.9,-4.7,-4.8$.\\
+S3 Rural risk&Add $0.4R$ to latent risk.\\
+S4 Weak laboratory signal&Latent-risk slopes for platelets, WBC, ALT, AST and albumin reduced from $-0.32,-0.10,0.37,0.38,-0.15$ to $-0.16,-0.05,0.185,0.19,-0.075$. Other laboratory relationships unchanged.\\
+S5 Weak warning signal&All ten symptom logit slopes multiplied by 0.5, including four general symptoms and six warning signs.\\
+S6 Higher vulnerability&Diabetes, CKD, older and younger age coefficients increased from 0.45, 0.55, 0.40, 0.25 to 0.75, 0.85, 0.70, 0.45.\\
+S7 Combined adverse&All S1--S6 modifications combined.\\\bottomrule\end{tabularx}\end{table}
+\section{Additional results}
+\begin{table}[htbp]\centering\small\caption{Validation minimum robust efficiency loss (\%) at 20\% capacity for alternative equity targets. NA indicates infeasibility within the risk-ranked quota class.}\begin{tabular}{rrrr}\toprule Target (pp)&Narrow&Moderate&Wide\\\midrule
+1&NA&NA&NA\\2&2.7219&NA&NA\\3&2.4836&NA&NA\\5&2.0417&6.1957&NA\\10&1.5406&4.6779&12.7764\\\bottomrule\end{tabular}\end{table}
+\begin{table}[htbp]\centering\small\caption{Minimum achievable robust loss and disparity at 20\% capacity. The separate minima need not occur at the same allocation.}\begin{tabular}{lrrrr}\toprule&\multicolumn{2}{c}{Minimum loss (\%)}&\multicolumn{2}{c}{Minimum gap (pp)}\\\cmidrule(lr){2-3}\cmidrule(lr){4-5} Set&Validation&Test&Validation&Test\\\midrule Narrow&1.5406&1.5383&1.7963&1.7681\\Moderate&4.6779&4.6981&3.2768&3.2245\\Wide&11.5111&11.5129&5.6358&5.5476\\\bottomrule\end{tabular}\end{table}
+\begin{table}[htbp]\centering\small\caption{Structural model performance across 30 replications per scenario. Obs. and Pred. denote mean observed and predicted severe prevalence (\%). AP is average precision.}\begin{tabular}{lrrrrr}\toprule Scenario&Obs.&Pred.&AUC&AP&Brier\\\midrule
+S0&5.9192&5.9736&0.7600&0.2059&0.0515\\S1&6.2582&6.3597&0.7631&0.2203&0.0539\\S2&8.3613&5.9736&0.7591&0.2641&0.0703\\S3&7.0147&6.7589&0.7670&0.2437&0.0593\\S4&5.9192&4.9858&0.7414&0.1856&0.0525\\S5&5.9192&5.5317&0.7557&0.1973&0.0518\\S6&6.7813&6.5779&0.7732&0.2530&0.0570\\S7&11.7548&5.6185&0.7562&0.3306&0.0993\\\bottomrule\end{tabular}\end{table}
+\begin{table}[htbp]\centering\small\caption{FARE-Dengue structural results at 20\% capacity, moderate uncertainty. The model-based target was feasible in all 30 cohorts per scenario.}\begin{tabular}{lrrrrr}\toprule Scenario&Sens. (\%)&Obs. gap (pp)&Loss (\%)&Robust gap (pp)&Detected\\\midrule
+S0&53.3110&2.9691&6.4505&4.9845&631.2000\\S1&53.5120&2.3660&8.6199&4.9826&669.8000\\S2&51.8689&2.4836&6.4505&4.9845&867.4333\\S3&52.7430&2.4842&10.4312&4.9870&739.9667\\S4&50.4671&3.5227&7.8720&4.9840&597.5667\\S5&52.5724&3.0011&7.0511&4.9821&622.4333\\S6&55.2031&2.3988&6.0208&4.9848&748.6667\\S7&48.2282&1.3404&13.6229&4.9857&1133.7667\\\bottomrule\end{tabular}\end{table}
+\begin{table}[htbp]\centering\small\caption{Observed equity attainment (percentage of 30 cohorts with observed gap at most 5 pp).}\begin{tabular}{lrrrrr}\toprule Scenario&FARE&Global&Minimax gap&Minimax loss&Proportional\\\midrule
+S0&86.67&36.67&90.00&30.00&90.00\\S1&96.67&0&93.33&0&93.33\\S2&96.67&33.33&96.67&30.00&93.33\\S3&96.67&0&83.33&0&76.67\\S4&76.67&26.67&93.33&20.00&90.00\\S5&90.00&33.33&93.33&30.00&90.00\\S6&90.00&33.33&100.00&30.00&90.00\\S7&100.00&0&83.33&0&80.00\\\bottomrule\end{tabular}\end{table}
+\begin{table}[htbp]\centering\small\caption{Structural paired differences versus global risk, in pp, with unadjusted 95\% intervals. Asterisks mark rejection after the post hoc Holm adjustment within the 160-test structural family.}\begin{tabular}{lrrlrrl}\toprule&\multicolumn{3}{c}{Sensitivity difference}&\multicolumn{3}{c}{Observed disparity difference}\\\cmidrule(lr){2-4}\cmidrule(lr){5-7}Scenario&Mean& &95\% CI&Mean&&95\% CI\\\midrule
+S0&-0.0716&&[-0.2463,0.1032]&-3.4474&*&[-4.3750,-2.5199]\\S1&-0.3169&&[-0.5258,-0.1079]&-10.1424&*&[-11.0923,-9.1926]\\S2&-0.0890&&[-0.2419,0.0638]&-3.8241&*&[-4.7753,-2.8729]\\S3&-1.2513&*&[-1.4401,-1.0625]&-14.5410&*&[-15.6879,-13.3940]\\S4&-0.0795&&[-0.1851,0.0261]&-3.2913&*&[-3.9460,-2.6366]\\S5&-0.0502&&[-0.1880,0.0877]&-3.3677&*&[-4.2701,-2.4653]\\S6&-0.0819&&[-0.2231,0.0592]&-3.5154&*&[-4.2704,-2.7605]\\S7&-1.6080&*&[-1.8022,-1.4139]&-17.7185&*&[-18.6413,-16.7957]\\\bottomrule\end{tabular}\end{table}
+\FloatBarrier
+\section{Supplementary figures}
+\begin{figure}[htbp]\centering\figfile{Figure_S01_Risk_Model_Performance}\caption{Held-out ROC and precision--recall curves, overall and group-specific decile calibration. The risk model is logistic regression, not FARE-Dengue itself.}\end{figure}
+\begin{figure}[htbp]\centering\figfile{Figure_S02_Structural_Calibration}\caption{Mean observed versus predicted severity prevalence and signed prevalence error across structural scenarios. This measures calibration-in-the-large, not the full calibration curve.}\end{figure}
+\begin{figure}[htbp]\centering\figfile{Figure_S03_Capacity_Policy_Performance}\caption{Held-out comparative policy metrics across eight capacities under moderate uncertainty.}\end{figure}
+\begin{figure}[htbp]\centering\figfile{Figure_S04_Efficiency_Bound_Feasibility}\caption{Validation feasibility of four requested worst-case loss tolerances across eight capacities and three uncertainty sets. Infeasible requests are not counted as successful merely because a relaxed bound can be satisfied.}\end{figure}
+\begin{figure}[htbp]\centering\figfile{Figure_S05_Observed_Equity_Attainment}\caption{Observed attainment of the 5-pp disparity target across eight structural scenarios, based on 30 replications per scenario.}\end{figure}
+\begin{figure}[htbp]\centering\figfile{Figure_S06_Boundary_Reproducibility}\caption{Validation and test feasibility minima across 24 capacity--uncertainty combinations. Each point represents one combination; dashed lines denote equality.}\end{figure}
+\FloatBarrier
+\section{Machine-readable results}
+The locally generated CSV outputs contain the full Pareto frontier, all target experiments, held-out and replication comparisons, and adjusted comparison results. They should be deposited without alteration together with the generator and analysis scripts. In the project assembly, the original publication table filenames are retained to support reconciliation with these reported results.
+\end{document}

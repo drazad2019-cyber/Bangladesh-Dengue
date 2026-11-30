@@ -17,3 +17,8 @@ flowchart TD
 ```
 
 The development, validation and held-out test cohorts contain 60,000, 20,000 and 20,000 records, respectively. The study evaluates a 29-predictor logistic regression model and compares allocation policies at a range of capacity and equity targets. All study results are based on synthetic data.
+
+## Repository contents
+
+- [Dataset documentation and generator](dataset/README.txt)
+- [FARE manuscript and supplementary LaTeX sources](manuscript/README.md)

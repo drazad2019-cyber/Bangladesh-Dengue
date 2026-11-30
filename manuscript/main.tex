@@ -1,0 +1,204 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,tabularx,array,caption, microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{placeins}
+\newcommand{\fare}{FARE-Dengue}
+\newcommand{\figfile}[1]{\IfFileExists{figures/#1.pdf}{\includegraphics[width=\linewidth,height=.72\textheight,keepaspectratio]{figures/#1.pdf}}{\fbox{\parbox[c][25mm][c]{.93\linewidth}{\centering Figure file to be supplied: \texttt{\detokenize{#1.pdf}}}}}}
+\title{FARE-Dengue: Feasibility-Aware Referral Equity Optimisation Under Capacity Constraints and Clinical Risk Uncertainty: A Simulation Study}
+\author{Author names and affiliations to be confirmed}
+\date{}
+\begin{document}
+\maketitle
+\noindent\textbf{Article type:} Original methodological research (simulation study)
+\begin{abstract}
+\textbf{Background:} During dengue surges, risk-based referral prioritisation may create geographic disparities when assessment capacity is limited and predicted risks are uncertain. A prespecified equity target may itself be unattainable. \textbf{Methods:} We developed FARE-Dengue, an exact, two-group quota-enumeration framework that minimises worst-case relative loss of expected severe-case detection subject to a bound on the worst-case expected sensitivity disparity. A Bangladesh-motivated, entirely synthetic dataset of 100,000 encounters was partitioned into development (60,000), validation (20,000) and test (20,000) cohorts. A frozen logistic model supplied risks. Eight referral capacities and three finite odds-shift uncertainty sets were investigated, followed by 30 independent simulation replications and eight structural scenarios with 30 replications each. \textbf{Results:} At 20\% capacity, the validation minimum attainable worst-case sensitivity gaps were 1.80, 3.28 and 5.64 percentage points (pp) under narrow, moderate and wide uncertainty, respectively. On the held-out cohort, FARE-Dengue detected 648 of 1,198 severe cases (54.09\% sensitivity), with an observed disparity of 0.14 pp and a worst-case model-based disparity of 4.98 pp. Across independent replications, its observed disparity was 3.56 pp lower than global risk ranking (paired difference $-3.56$, 95\% CI $-4.35$ to $-2.78$ pp); sensitivity differences were inconclusive. Across structural scenarios, the model-based 5-pp target was feasible in all 240 cohorts, but observed attainment was 220/240 (91.67\%). \textbf{Conclusions:} Explicit feasibility boundaries expose when equity objectives conflict with detection efficiency. The findings support methodological investigation, not clinical implementation or claims about actual Bangladeshi patients.
+\end{abstract}
+\noindent\textbf{Keywords:} dengue; resource allocation; equal opportunity; robust optimisation; minimax regret; Pareto frontier; synthetic simulation.
+
+\section{Introduction}
+Dengue outbreaks can create substantial pressure on diagnostic, monitoring and referral services. Bangladesh provides a clinically relevant motivation: the World Health Organization (WHO) documented an exceptional outbreak in 2023 and emphasised timely recognition of severe disease and appropriate case management \cite{whoBD,whoTool}. Severe manifestations include plasma leakage with shock or respiratory compromise, major bleeding and organ involvement. Clinical studies in Bangladesh and reviews of dengue prognostic models have identified laboratory measurements, symptoms and comorbidities as potentially informative, while the latter literature has also highlighted substantial risk of bias and limited validation \cite{bdclinical,denguereview}. These observations motivate an investigation of allocation methodology; they do not establish numerical assumptions about access, risk or capacity in the present study.
+
+Predicting severity and deciding which encounters receive a scarce resource are distinct tasks. A score with acceptable discrimination can yield unequal referral sensitivities when a single ranking determines access. In particular, changes in group-specific risk calibration can alter the relative value of allocating an additional slot to either group. Clinical prediction literature distinguishes individual prognostic information from decisions involving competition for scarce services \cite{kent,paulus}. Equal opportunity formalises one relevant criterion by comparing selection probabilities conditional on a positive outcome \cite{hardt}. However, parity alone does not identify a useful allocation: a policy may attain similar sensitivities while identifying few severe cases.
+
+Fairness-aware resource allocation, the price of fairness and robust optimisation are established research areas. Karsu and colleagues examined robustly equitable allocation and conservatism--efficiency trade-offs \cite{karsu}; Anderson and colleagues studied fairness and efficiency in ventilator allocation \cite{anderson}. Recent limited-resource prediction work also analyses the price of fairness under strict capacity \cite{bachmat}. Rather than propose a new fairness definition or a general optimisation theory, we investigate a specific operational question: for a fixed batch of dengue encounters and a finite set of group-specific risk perturbations, what sensitivity disparity is achievable using risk-ranked group quotas, and what additional detection loss is required to meet a specified disparity target?
+
+Our contribution is threefold. First, we formulate a two-objective, scenario-robust allocation problem in which the efficiency objective is relative regret against a scenario-specific best detection allocation and the equity objective is a model-based analogue of sensitivity parity. Second, exact enumeration provides a transparent feasibility boundary, a Pareto frontier and the minimum incremental cost of an equity target, including an explicit infeasibility outcome. Third, we evaluate this formulation on a held-out synthetic cohort, independently seeded replications and structurally altered generators. The emphasis is on characterising the trade-off rather than improving the underlying classifier or demonstrating clinical benefit.
+
+\section{Materials and methods}
+\subsection{Study design and data-generating mechanism}
+This original methodological simulation study follows the aims, data-generating mechanisms, estimands, methods and performance measures (ADEMP) reporting principles \cite{morris}. The aim was to assess capacity-constrained detection of simulated severe dengue and quantify residence-group disparity under uncertainty. No actual patient records, hospitals, diagnostic tests, surveillance observations or calendar year were included. All encounters were assumed symptomatic dengue cases. The generator was designed using clinically motivated variables and qualitative relationships, not fitted to clinical data. Hence, the simulated cohort is neither representative of Bangladesh nor an empirical estimate of dengue incidence or severity.
+
+The original generator used NumPy seed 20261128 and produced 100,000 encounters with 45 fields, including identifiers, contextual variables, presentation measurements and follow-up outcomes. Age was drawn from a rounded normal distribution (mean 36, SD 19 years), clipped to 1--95; male sex and rural residence were Bernoulli draws with probabilities 0.58 and 0.40. Eight divisions and seasonal months were sampled using illustrative weights. Presentation day was $\operatorname{clip}(1+\operatorname{Poisson}(3.1+0.7R),1,12)$, where $R$ indicates rural residence. Diabetes, hypertension and chronic kidney disease were age-dependent Bernoulli variables; previous dengue had probability 0.19. A latent risk variable linked presentation measurements and outcomes:
+\begin{equation}
+Z=\epsilon+0.20(d-4)+0.45D+0.55C+0.40I(a\ge65)+0.25I(a\le12)+0.35H,
+\end{equation}
+where $\epsilon\sim N(0,1)$, $d$ is illness day, $D$ diabetes, $C$ chronic kidney disease, $a$ age and $H$ previous dengue. Symptoms were Bernoulli draws with logistic probabilities depending on $Z$. Vital signs and blood measurements were generated from clipped normal or lognormal distributions. For example, the conditional platelet median before clipping was $125\exp(-0.32Z)$ in $10^9$/L. The full generator is provided in the source package.
+
+Four simulated severe manifestations were generated conditionally on $Z$ with probabilities $\sigma(-4.7+1.15Z)$, $\sigma(-5.3+Z)$, $\sigma(-5.1+0.9Z)$ and $\sigma(-5.2+Z)$ for shock, respiratory distress, severe bleeding and organ impairment, respectively, where $\sigma(x)=(1+e^{-x})^{-1}$. The binary endpoint $Y$ was the union of these events. This is a WHO-inspired simulation label, not adjudicated clinical severity. The generator did not establish a fixed prediction horizon. Six captured warning signs were abdominal pain, persistent vomiting, mucosal bleeding, lethargy/restlessness, fluid accumulation and liver enlargement; serial haematocrit and platelet changes were absent. The original dataset had 5,991 severe labels, 39,203 simulated admissions, 2,400 ICU admissions, 234 deaths and 56,376 encounters with at least one captured warning sign. No missing values or duplicate identifiers were generated. Admission and downstream variables were not used for prediction or allocation.
+
+\begin{figure}[htbp]\centering\figfile{Figure_01_FARE_Methodological_Workflow}\caption{Study workflow. Risk estimation and policy development are separated from held-out evaluation, independent-seed replication and structural sensitivity analysis. All data are synthetic.}\label{fig:workflow}\end{figure}
+
+\subsection{Risk estimation and experimental design}
+The original data were stratified by severity into mutually exclusive development, validation and test partitions (Table~\ref{tab:design}). A logistic regression model fitted on the development partition used 29 presentation variables: age, sex, four comorbidity/history indicators, illness day, ten symptoms, four vital signs and eight laboratory measurements (platelets, white cell count, haemoglobin, haematocrit, ALT, AST, creatinine and albumin). Platelets, white cell count, ALT, AST and creatinine were log-transformed; continuous predictors were standardised, binary indicators retained and sex one-hot encoded. Residence, division and month were excluded from the score; residence was used only to construct and assess allocation policies. Follow-up and derived outcome fields were excluded. The fitted preprocessing pipeline and model were frozen and reused in all subsequent evaluations. Discrimination was assessed by ROC-AUC and average precision, and probabilistic accuracy by the Brier score. Figure~\ref{fig:workflow} summarises the design.
+
+\begin{table}[htbp]\centering\caption{Experimental design and synthetic cohort sizes. Structural scenarios share corresponding seeds; the encounter-instance total is not a count of independent patients.}\label{tab:design}\begin{tabular}{lrr}\toprule Component & Encounters & Severe labels\\\midrule Development & 60,000 & 3,595\\Validation &20,000&1,198\\Held-out test &20,000&1,198\\Original cohort total &100,000&5,991\\Independent replication (30 cohorts)&600,000&--\\Structural analysis (8 $\times$ 30 cohorts)&4,800,000&--\\\midrule Total encounter instances&5,500,000&--\\\bottomrule\end{tabular}\end{table}
+
+\subsection{Capacity-constrained allocation and uncertainty}
+Consider a batch of $N$ encounters with frozen predicted probabilities $p_i\in(0,1)$ and disjoint groups $g\in\{U,R\}$ (urban and rural) of sizes $n_g$. A binary referral decision $x_i$ satisfies $\sum_i x_i=K$, with $K=\lfloor cN\rfloor$ for capacity fraction $c$. Capacity denotes an abstract number of assessment slots per batch, not real hospital occupancy or access to emergency treatment. We investigated $c\in\{0.05,0.10,0.15,0.20,0.30,0.40,0.50,0.60\}$.
+
+Uncertainty was represented by group-specific multiplicative odds shifts. For scenario $s=(m_{U,s},m_{R,s})$,
+\begin{equation}
+p_{i,s}=\frac{m_{g(i),s}p_i}{1-p_i+m_{g(i),s}p_i}.
+\label{eq:shift}\end{equation}
+The narrow, moderate and wide sets were the Cartesian squares of $\{0.8,1,1.25\}$, $\{2/3,1,1.5\}$ and $\{0.5,1,2\}$, respectively (nine scenarios each). These finite, hypothetical sets were not estimated confidence regions. Positive odds multipliers preserve within-group rankings, so a single ordering suffices for every scenario.
+
+Let $p_{g,(j),s}$ denote the shifted risk of the $j$th highest-scoring member of group $g$, and define cumulative risk $C_{g,s}(k)=\sum_{j=1}^k p_{g,(j),s}$ with $C_{g,s}(0)=0$. For an integer urban quota $q$, the rural quota is $K-q$ and
+\begin{equation}
+\mathcal Q_K=\{\max(0,K-n_R),\ldots,\min(K,n_U)\}.
+\end{equation}
+The policy selects the highest-ranked $q$ urban and $K-q$ rural encounters. Its expected severe-case detection count is
+\begin{equation}
+D_s(q)=C_{U,s}(q)+C_{R,s}(K-q),\qquad D_s^*=\max_{q\in\mathcal Q_K}D_s(q).
+\end{equation}
+Because the scenario-specific transform is monotone within each group, the maximum $D_s^*$ also equals the sum of the $K$ highest shifted risks across the batch. The two robust objectives are
+\begin{align}
+L(q)&=100\max_{s\in\mathcal S}\frac{D_s^*-D_s(q)}{D_s^*},\label{eq:loss}\\
+G(q)&=100\max_{s\in\mathcal S}\left|\frac{C_{U,s}(q)}{C_{U,s}(n_U)}-\frac{C_{R,s}(K-q)}{C_{R,s}(n_R)}\right|.\label{eq:gap}
+\end{align}
+$L$ is worst-case relative detection regret (percent), not a proportion of deaths or observed cases missed. $G$ is a worst-case disparity in ratios of expected counts (percentage points, pp), not the expectation of the empirical sensitivity ratio or a guarantee about realised outcomes. These model-based quantities depend on the assumed risk scenarios.
+
+\subsection{FARE-Dengue: feasibility-aware optimisation}
+The proposed policy minimises robust detection regret for an equity target $\delta$:
+\begin{equation}
+q^*(\delta)\in\arg\min_{q\in\mathcal Q_K}\{L(q):G(q)\le\delta\}.
+\label{eq:fare}\end{equation}
+Ties are resolved by smaller $G$, then smaller urban quota. Define the separate lower bounds $L_{\min}=\min_q L(q)$ and $G_{\min}=\min_q G(q)$. The equity target is feasible if and only if $\delta\ge G_{\min}$; when feasible its incremental cost is $L(q^*(\delta))-L_{\min}$. A requested efficiency tolerance $\eta$ is feasible if and only if $\eta\ge L_{\min}$. Joint feasibility is determined by the existence of a quota satisfying both constraints, not by the two separate minima alone. A quota is Pareto optimal when no other quota has both objectives no greater and at least one strictly smaller.
+
+Exact enumeration is possible because the allocation class contains one free integer. The following procedure gives an auditable finite search, rather than a heuristic or an unconstrained global fairness guarantee.
+\begin{center}\fbox{\begin{minipage}{0.93\linewidth}\small
+\textbf{Algorithm 1: FARE-Dengue}\\
+Input: risks, residence labels, $K$, finite $\mathcal S$, equity target $\delta$.\\
+1. Sort within each group by decreasing nominal risk; use a fixed tie ordering.\\
+2. For every scenario, transform risks using Eq.~\eqref{eq:shift} and compute prefix sums.\\
+3. Enumerate all $q\in\mathcal Q_K$; compute $D_s(q)$ and $D_s^*$ for each scenario.\\
+4. Compute $L(q),G(q)$ using Eqs.~\eqref{eq:loss}--\eqref{eq:gap}; identify nondominated objective pairs.\\
+5. If no quota satisfies $G(q)\le\delta$, report infeasibility and label a minimax-gap fallback separately. Otherwise select the quota minimising $(L,G,q)$ lexicographically.\\
+6. Return the selected allocation, frontier, feasibility bounds and incremental equity cost.
+\end{minipage}}\end{center}
+Sorting requires $O(N\log N)$ time; prefix sums and enumeration require $O(|\mathcal S|(N+|\mathcal Q_K|))$. Extracting the frontier by sorting candidate objective pairs and scanning decreasing gaps requires $O(|\mathcal Q_K|\log|\mathcal Q_K|)$. The implemented search is exact within the risk-ranked quota class: every permissible quota is visited, so the selected feasible minimum cannot be improved by another permissible quota. It does not assert optimality over arbitrary subsets, deliberate within-group rank reversals, or continuous uncertainty sets.
+
+Validation examined equity targets $\delta\in\{1,2,3,5,10\}$ pp and efficiency tolerances $\eta\in\{0.5,1,2,5\}\%$. A preliminary efficiency-bounded variant minimised $G$ subject to $L\le\eta$, relaxing infeasible bounds only to the minimum attainable loss. This analysis motivated the final explicit feasibility formulation. The primary held-out configuration (20\% capacity, moderate uncertainty, 5-pp target) was selected after validation and frozen before individual test outcomes were evaluated. The other capacities and uncertainty sets were secondary.
+
+\subsection{Comparators and performance measures}
+The held-out analysis compared random allocation (mean of 200 draws), lowest platelet count, highest captured warning-sign count, global risk ranking, population-proportional group quotas with within-group risk ranking, nominal efficiency-bounded equity allocation (EBEA; 0.5\% loss tolerance under unshifted risks), minimax loss and minimax gap. Proportional quotas allocated $\lfloor Kn_U/N\rfloor$ urban slots. These benchmarks are abstract allocation rules, not full clinical guidelines. Random allocation uses the same number of slots and is included to show why parity alone is insufficient. In replications, the four risk-based comparators (global, proportional, minimax loss and minimax gap) were retained.
+
+For observed synthetic outcomes, sensitivity was $100\sum_i x_iY_i/\sum_iY_i$; positive predictive value (PPV) was $100\sum_i x_iY_i/K$. Observed disparity was the absolute difference of the two group-specific sensitivities, and observed equity attainment meant disparity at most 5 pp. All policies were constructed without observed outcomes for the evaluation batch. For non-risk-ranked comparators, robust metrics were evaluated directly on their selected sets against the same scenario oracle.
+
+\subsection{Independent replication, structural sensitivity and statistical analysis}
+Thirty new cohorts of 20,000 encounters were generated with seeds 20261202--20261231 under the original mechanism, with no refitting. A separate structural experiment used 30 seeds (20261301--20261330) for each of eight scenarios. Corresponding seeds were reused across scenarios to improve comparability; the 240 scenario cohorts therefore cannot be treated as mutually independent. The perturbations were: rural delay coefficient $0.7\to1.4$; severe-outcome logit intercepts increased by 0.4; rural latent risk increased by $0.4R$; selected laboratory slopes halved; all symptom logit slopes halved (including warning signs); age and comorbidity vulnerability coefficients increased; and the combination of these changes. Supplementary Table~S1 details these assumptions. The fixed model and primary allocation configuration were retained. These structural perturbations are distinct from the odds-shift grid used for optimisation: they alter generated predictors and/or outcomes and can create misspecification beyond that grid.
+
+Performance summaries are arithmetic means across cohorts. Paired differences compare policies on the same synthetic cohort, with two-sided Student-$t$ 95\% confidence intervals calculated as $\bar d\pm t_{0.975,29}s_d/\sqrt{30}$. Intervals describe uncertainty in the mean under the specified simulator and frozen model, not clinical population uncertainty or prediction intervals. A post hoc Holm correction was applied separately to 20 independent-replication and 160 structural comparison tests. Reported confidence intervals are unadjusted; adjusted decisions are identified separately. No equivalence or non-inferiority margin was specified. No statistical test is required to establish the deterministic optimum within an enumerated finite set. Analyses used Python, NumPy, pandas, scikit-learn, SciPy and statsmodels; figures used Matplotlib.
+\FloatBarrier
+\section{Results}
+\subsection{Risk model and feasibility boundaries}
+The held-out cohort comprised 20,000 encounters and 1,198 severe labels (5.99\%). Mean predicted risk was 5.9571\%, ROC-AUC 0.760449, average precision 0.204175 and Brier score 0.052186. Development and validation ROC-AUCs were 0.75952 and 0.75807. Validation average precision and Brier score were 0.19698 and 0.05242. The model was therefore reasonably stable within the original generator, not independently clinically validated (Supplementary Fig.~S1).
+
+Across 24 capacity--uncertainty combinations, 5,299 nondominated allocations were retained and 120 equity-target experiments evaluated. At 20\% capacity (4,000 slots), each uncertainty set admitted 4,001 possible quotas, of which 198, 213 and 238 were nondominated under narrow, moderate and wide uncertainty. Minimum worst-case losses were 1.5406\%, 4.6779\% and 11.5111\%, while minimum worst-case gaps were 1.7963, 3.2768 and 5.6358 pp, respectively. Thus, at this capacity the 0.5\% robust efficiency tolerance was infeasible in all three sets. Figure~\ref{fig:pareto} shows the competing objectives.
+\begin{figure}[htbp]\centering\figfile{Figure_02_Robust_Pareto_Frontiers}\caption{Validation Pareto frontiers at 20\% capacity under three finite risk uncertainty sets. Each point is a feasible risk-ranked quota; the dashed horizontal line denotes the 5-pp target. Lower values on both axes are preferred.}\label{fig:pareto}\end{figure}
+
+The validation-to-test mean absolute differences across the 24 feasibility boundaries were 0.10719 pp for minimum loss and 0.06160 pp for minimum gap. The corresponding maxima were 0.64449 and 0.20127 pp. This supports numerical stability across samples of the same generator (Supplementary Fig.~S6).
+
+\subsection{Held-out allocation comparison}
+At the primary configuration, FARE-Dengue detected 648 severe encounters using 4,000 slots (54.0902\% sensitivity) and had an observed group disparity of 0.1368 pp (Table~\ref{tab:test}). Its worst-case expected disparity was 4.9801 pp, satisfying the model-based 5-pp constraint. Relative to global ranking it increased model-based worst-case loss (6.6315\% versus 4.7263\%), while reducing the worst-case disparity (4.9801 versus 10.4707 pp). Proportional risk and minimax gap had smaller model-based disparities but higher worst-case loss. Random allocation achieved a small expected gap but markedly lower detection. The five additional detected cases versus global risk in this single cohort do not establish superiority in observed sensitivity.
+
+\begin{table}[htbp]\centering\small\caption{Primary held-out comparison: 20\% capacity, moderate uncertainty, 1,198 severe encounters. Random values are averages over 200 allocations. Robust metrics are conditional on the finite odds-shift set.}\label{tab:test}
+\begin{tabular}{lrrrrr}\toprule Policy & Detected & Sens. (\%) & Obs. gap (pp)& Loss (\%)&Robust gap (pp)\\\midrule
+Random&240.13&20.0442&2.0152&65.1307&0.7713\\
+Platelet priority&516&43.0718&0.4806&27.1061&5.2262\\
+Warning count&527&43.9900&4.9893&25.5913&6.3271\\
+Global risk&643&53.6728&3.9309&4.7263&10.4707\\
+Proportional risk&645&53.8397&1.7860&7.2911&3.2549\\
+Nominal EBEA&645&53.8397&1.7860&7.3148&3.2302\\
+Minimax loss&644&53.7563&4.1203&4.6981&10.5587\\
+Minimax gap&645&53.8397&1.7860&7.3030&3.2245\\
+FARE-Dengue&648&54.0902&0.1368&6.6315&4.9801\\\bottomrule\end{tabular}\end{table}
+
+\subsection{Independent simulation replication}
+The 30 independent cohorts had mean severity prevalence 5.8792\% (SD 0.1580 pp) and mean ROC-AUC 0.7599 (SD 0.0062). FARE-Dengue met the model-based 5-pp target in 30/30 cohorts without fallback. Mean observed disparity was 2.3092 pp compared with 5.8717 pp for global risk and 6.4025 pp for minimax loss (Table~\ref{tab:rep}, Fig.~\ref{fig:rep}). Proportional risk and minimax gap had smaller mean observed disparities (1.9379 and 1.7431 pp), but larger worst-case relative losses (6.9838\% and 7.0021\%) than FARE-Dengue (6.3391\%).
+
+\begin{table}[htbp]\centering\small\caption{Independent replication means across 30 cohorts at the primary configuration. Selected paired intervals are shown in Table~\ref{tab:paired}; individual-policy confidence intervals are visualised in Fig.~\ref{fig:rep}.}\label{tab:rep}
+\begin{tabular}{lrrrrr}\toprule Policy & Sens. (\%)& Obs. gap (pp)& Loss (\%)&Robust gap (pp)&Detected\\\midrule
+Global risk&53.3636&5.8717&4.8398&9.3190&627.5000\\
+Proportional risk&53.2888&1.9379&6.9838&3.6990&626.6000\\
+Minimax loss&53.3638&6.4025&4.6763&9.8232&627.5000\\
+Minimax gap&53.3107&1.7431&7.0021&3.2328&626.8667\\
+FARE-Dengue&53.2625&2.3092&6.3391&4.9858&626.3000\\\bottomrule\end{tabular}\end{table}
+\begin{figure}[htbp]\centering\figfile{Figure_03_Independent_Replication}\caption{Independent-replication performance across 30 cohorts. Points represent cohort-level means and bars unadjusted 95\% Student-$t$ confidence intervals. The 5-pp reference is shown for disparity metrics.}\label{fig:rep}\end{figure}
+
+Compared with global risk, the paired sensitivity difference was $-0.1011$ pp (95\% CI $-0.2646$ to 0.0625), while the observed disparity difference was $-3.5625$ pp (95\% CI $-4.3500$ to $-2.7750$). None of the four sensitivity difference intervals excluded zero; this does not establish equivalence. FARE-Dengue traded increased worst-case gap relative to minimax-gap policies for reduced worst-case loss. The post hoc Holm audit rejected 10 of 20 comparison hypotheses in the independent replication family.
+\begin{table}[htbp]\centering\small\caption{Paired differences (FARE-Dengue minus comparator) across 30 independent replications, with unadjusted 95\% confidence intervals. All differences are in percentage points.}\label{tab:paired}
+\begin{tabular}{llrrr}\toprule Metric&Comparator&Mean&Lower&Upper\\\midrule
+Sensitivity&Global risk&-0.1011&-0.2646&0.0625\\
+&Proportional risk&-0.0263&-0.1083&0.0557\\
+&Minimax loss&-0.1013&-0.2844&0.0817\\
+&Minimax gap&-0.0482&-0.1230&0.0267\\\addlinespace
+Observed gap&Global risk&-3.5625&-4.3500&-2.7750\\
+&Proportional risk&0.3713&-0.1722&0.9149\\
+&Minimax loss&-4.0932&-4.8763&-3.3102\\
+&Minimax gap&0.5661&0.0202&1.1120\\\addlinespace
+Worst-case loss&Global risk&1.4992&1.3636&1.6349\\
+&Proportional risk&-0.6448&-0.7253&-0.5643\\
+&Minimax loss&1.6628&1.5382&1.7873\\
+&Minimax gap&-0.6630&-0.6734&-0.6526\\\bottomrule\end{tabular}\end{table}
+
+\subsection{Structural sensitivity}
+The structural scenarios generated severity prevalences between 5.9192\% and 11.7548\%, and mean ROC-AUCs between 0.7414 and 0.7732. The model-based 5-pp target remained feasible in all 240 cohorts at the primary setting. The observed target was attained in 220/240 (91.67\% of scenario-cohort instances), ranging from 76.67\% in the weak laboratory scenario to 100\% in the combined adverse scenario. This distinction is essential: satisfying a model-based constraint does not guarantee observed parity. Under the combined adverse scenario, mean predicted prevalence was only 5.6185\% versus observed 11.7548\%, despite ROC-AUC 0.7562 (Supplementary Fig.~S2).
+
+Observed disparity was lower than global risk in all eight structural scenarios after Holm adjustment (Fig.~\ref{fig:struct}). In the combined adverse scenario the paired mean disparity reduction was 17.7185 pp (unadjusted 95\% CI 16.7957--18.6413), with a sensitivity decrease of 1.6080 pp (95\% CI 1.4139--1.8022 pp for the decrease). Sensitivity was also lower under increased rural risk after adjustment. The rural-delay sensitivity difference did not remain statistically detectable after Holm correction. Overall, 98 of 160 structural comparison hypotheses were rejected in the post hoc audit. These results support a trade-off, not uniform dominance. No capacity violations occurred across 216 held-out configurations, 150 independent-replication policy evaluations or 1,200 structural policy evaluations.
+\begin{figure}[htbp]\centering\figfile{Figure_04_Structural_Sensitivity}\caption{Paired structural-scenario differences relative to global risk ranking. Negative values mean lower sensitivity in panel A and smaller observed disparity in panel B. Intervals are unadjusted 95\% replication-level confidence intervals; Holm-adjusted decisions are reported in the text and supplementary results.}\label{fig:struct}\end{figure}
+
+\subsection{Capacity-dependent feasibility and the cost of equity}
+The boundaries varied with both uncertainty and capacity (Fig.~\ref{fig:heat}). In validation, the 5-pp target was feasible at all eight capacities under narrow and moderate uncertainty, but at only four capacities under wide uncertainty. The same counts were obtained in the test cohort. At 20\% capacity, the narrow set admitted a 2-pp target at minimum loss 2.7219\%; the moderate set required at least 6.1957\% loss for the 5-pp target, and the wide set could not meet that target within the quota class. The latter could meet a 10-pp target at 12.7764\% loss. At the respective minimum attainable gaps, additional loss above the unconstrained robust minimum was 1.2245, 2.1545 and 3.5634 pp. Figure~\ref{fig:cost} distinguishes total robust loss from the incremental cost of tighter equity objectives. Supplementary Figs.~S3--S5 provide capacity curves, efficiency-bound feasibility and observed attainment.
+\begin{figure}[htbp]\centering\figfile{Figure_05_Capacity_Feasibility_Heatmaps}\caption{Validation feasibility across eight referral capacities and three uncertainty sets. Panels show separately attainable minimum worst-case loss and disparity and feasibility of the 5-pp model-based target. The minima need not occur at the same quota.}\label{fig:heat}\end{figure}
+\begin{figure}[htbp]\centering\figfile{Figure_06_Minimum_Equity_Cost}\caption{Minimum total worst-case loss and incremental loss above the unconstrained minimax-loss solution for specified equity targets at 20\% capacity. Missing target points indicate infeasibility; they are not zero costs.}\label{fig:cost}\end{figure}
+\FloatBarrier
+\section{Discussion}
+\subsection{Principal methodological findings}
+The central finding is that an equity target should be examined for feasibility before it is imposed as an allocation requirement. Under the finite odds-shift model, widening risk uncertainty increased the minimum attainable disparity at 20\% capacity from 1.80 to 5.64 pp. Neither greater computational effort nor a different tie-breaking rule can resolve the 5-pp infeasibility in the wide set without changing the permissible allocation class, uncertainty model or capacity. This is a conditional mathematical statement about the examined class, not a universal limit on equitable dengue care.
+
+The incremental cost formulation further separates two sources of loss: uncertainty-induced regret that persists even without an equity constraint, and additional regret incurred to meet the target. For example, in the validation moderate set the minimum robust loss was 4.6779\%; the 5-pp policy required 6.1957\%, an additional 1.5179 pp. Reporting only the total would conflate uncertainty with the incremental equity requirement. Similarly, a policy optimising disparity alone can sacrifice detection efficiency even when a looser disparity target is acceptable.
+
+Independent replications clarify the single-cohort finding. FARE-Dengue did not yield a statistically detectable improvement in sensitivity over global risk; instead, its advantage was lower observed geographic disparity and a controlled model-based trade-off relative to stronger equity comparators. Under structural changes, it retained a smaller disparity than global ranking, but sensitivity declined in scenarios with higher rural risk and combined adversity. The results demonstrate the need to report both endpoints. They also illustrate that the nominal model's risk calibration can deteriorate substantially even when discrimination changes little.
+
+\subsection{Relationship to previous research and originality}
+Table~\ref{tab:literature} positions the contribution in relation to selected directly relevant research. Equal opportunity, robust fairness and fixed-budget allocation are not new concepts. The contribution here is an application-specific synthesis: exact finite quota frontiers, scenario-relative detection regret, explicit sensitivity-gap infeasibility and incremental equity cost, evaluated jointly in a dengue-motivated simulation. The literature comparison is targeted rather than a systematic review, and priority or first-of-kind claims are not justified.
+\begin{table}[htbp]\centering\small\caption{Selected related methodological research and distinction of the present study. This is a qualitative comparison, not a head-to-head empirical benchmark.}\label{tab:literature}
+\begin{tabularx}{\linewidth}{@{}p{.25\linewidth}XX@{}}\toprule Study & Relevant contribution & Relationship to FARE-Dengue\\\midrule
+Hardt et al. \cite{hardt}&Equal opportunity for supervised learning&Uses the sensitivity-parity principle, not a new fairness definition.\\
+Kent et al. \cite{kent}; Paulus and Kent \cite{paulus}&Clinical prediction for scarce-resource decisions and fairness considerations&Operationalises the distinction between ranking and constrained allocation in a simulation.\\
+Anderson et al. \cite{anderson}&Ventilator allocation and fairness--efficiency costs&Examines detection rather than treatment benefit or ventilator duration; no clinical patient records.\\
+Karsu et al. \cite{karsu}&Robust equitable resource allocation and efficiency--conservatism trade-offs&Specialises robust objectives to risk-ranked binary referrals and explicit sensitivity-gap feasibility.\\
+Bachmat and Livni Navon \cite{bachmat}&Price of fairness under strict capacity (preprint)&Studies finite scenario-based regret and target-specific cost, rather than general fairness bounds.\\
+Present study&Exact two-group quota enumeration and structural stress tests&Quantifies feasibility, cost and observed outcomes in the same dengue-motivated simulation.\\\bottomrule\end{tabularx}\end{table}
+
+\subsection{Clinical interpretation and governance}
+The framework is a tool for studying hypothetical prioritisation policies, not a triage recommendation. The outcome is severe-case detection, not survival, prevention of progression or treatment benefit. A patient at higher risk does not necessarily derive greater incremental benefit from an intervention \cite{kent}. A real implementation would require urgent clinical referrals to be protected, prospective measurement of risk, access, clinical need and outcomes, and assessment of opportunity costs. WHO clinical guidance must not be overridden by a quota \cite{whoTool}. Geographic sensitivity parity is one limited ethical criterion; it does not capture waiting time, transport costs, financial barriers, disability, individual urgency or all dimensions of fairness. Any target would need clinical and community input rather than adoption of the illustrative 5-pp threshold.
+
+\subsection{Strengths and limitations}
+Strengths include explicit finite optimisation, separation of risk estimation from allocation, fixed-capacity comparison, frozen held-out evaluation, independent seeds, structural perturbations, paired replication-level intervals and transparency about infeasibility. Exact enumeration avoids solver ambiguity within the chosen policy class. The code-generated dataset and frozen model fingerprints were checked, and no capacity violations were reported.
+
+The primary limitation is that all data and outcomes were generated from stipulated assumptions; increasing the number of synthetic instances cannot substitute for observed evidence. The original risk and severity labels share a latent generator, so predictive performance reflects this construction. No empirical calibration, external clinical validation, diagnostic confirmation or fixed follow-up horizon was available. Missingness, repeated visits, real facility capacities, referral delays after selection, treatment effects and dynamic arrival processes were not modelled. Shared seeds across structural scenarios mean the 5.5 million instances are not independent patients. Structural perturbations and odds multipliers are hypothetical choices, not measured uncertainty bounds. Robust metrics are calculated from model-derived probabilities, and their favourable values partly follow from optimisation of those same objectives. The finite grid does not guarantee robustness between grid points or under arbitrary shifts, and the ratio-of-expected-counts criterion does not ensure realised parity. Only two residence groups and risk-ranked deterministic quotas were considered; broader groups, alternative policies, and safeguards for individual urgency could change feasibility. The observed results apply only to the simulated mechanisms evaluated. Finally, the primary setting was validation-informed, and multiplicity correction was post hoc. Formal non-inferiority, clinical utility and general theoretical novelty were not established.
+
+Future work should evaluate the approach using independently collected, ethically governed clinical data, estimate plausible uncertainty sets and investigate dynamic capacity with mandatory clinical safety constraints. Such work should assess actual benefit and harms before any deployment.
+\section{Conclusion}
+FARE-Dengue provides an explicit method for evaluating the feasibility and detection cost of geographic equity targets under limited referral capacity and finite risk uncertainty. In synthetic experiments, it reduced observed sensitivity disparity relative to global risk ranking, while exposing both infeasible targets and scenario-dependent sensitivity sacrifices. The principal contribution is transparent characterisation of conditional efficiency--equity trade-offs, not a clinically validated prediction or referral system. Empirical validation is necessary before clinical or policy application.
+
+\section*{Declarations}
+\textbf{Ethics and consent:} The study uses entirely computer-generated fictional encounters and no human participants, identifiable records or biological samples. No ethics approval or formal exemption is asserted. Institutional and journal requirements must be confirmed before submission.\\
+\textbf{Data and code availability:} The original synthetic generator and data dictionary accompany the study materials. The analysis scripts, frozen protocols, result tables and figures were generated locally; a public repository or archival DOI has not yet been established. The authors should deposit the complete reproducibility package before submission.\\
+\textbf{Funding, competing interests and author contributions:} To be confirmed by all authors before submission. No funding, conflicts or author roles are inferred.
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+\end{document}

@@ -1,0 +1,46 @@
+variable,description,unit_or_coding,timing
+synthetic_id,Artificial encounter identifier,Text,Identifier
+data_origin,All records simulated,SYNTHETIC,Identifier
+age_years,Age,years,Presentation
+sex,Simulated sex,Male/Female,Presentation
+division,Residence division; assumed weights,Category,Presentation
+residence,Residence type,Category,Presentation
+scenario_month,"Hypothetical seasonal month, no actual year",1–12,Presentation
+diabetes,diabetes,0=No; 1=Yes,Presentation
+hypertension,hypertension,0=No; 1=Yes,Presentation
+chronic_kidney_disease,chronic kidney disease,0=No; 1=Yes,Presentation
+previous_dengue,previous dengue,0=No; 1=Yes,Presentation
+illness_day_at_presentation,"Days from symptom onset, day 1 = onset",days,Presentation
+fever,fever,0=No; 1=Yes,Presentation
+headache,headache,0=No; 1=Yes,Presentation
+myalgia,myalgia,0=No; 1=Yes,Presentation
+rash,rash,0=No; 1=Yes,Presentation
+abdominal_pain,abdominal pain,0=No; 1=Yes,Presentation
+persistent_vomiting,persistent vomiting,0=No; 1=Yes,Presentation
+mucosal_bleeding,mucosal bleeding,0=No; 1=Yes,Presentation
+lethargy_or_restlessness,lethargy or restlessness,0=No; 1=Yes,Presentation
+clinical_fluid_accumulation,clinical fluid accumulation,0=No; 1=Yes,Presentation
+liver_enlargement_gt2cm,liver enlargement gt2cm,0=No; 1=Yes,Presentation
+temperature_c,Temperature,°C,Presentation
+heart_rate_bpm,Heart rate,beats/min,Presentation
+sbp_mmhg,Systolic blood pressure,mmHg,Presentation
+dbp_mmhg,Diastolic blood pressure,mmHg,Presentation
+platelets_10e9_l,Initial platelet count,10^9/L,Presentation
+wbc_10e9_l,Initial white cell count,10^9/L,Presentation
+haemoglobin_g_dl,Initial haemoglobin,g/dL,Presentation
+haematocrit_pct,Initial haematocrit,%,Presentation
+alt_u_l,Initial ALT,U/L,Presentation
+ast_u_l,Initial AST,U/L,Presentation
+creatinine_mg_dl,Initial creatinine,mg/dL,Presentation
+albumin_g_dl,Initial albumin,g/dL,Presentation
+warning_sign_at_presentation,Any of six captured WHO warning signs; serial haematocrit/platelet criterion not assessed,0=No; 1=Yes,Presentation
+shock_due_to_plasma_leakage,shock due to plasma leakage,0=No; 1=Yes,Follow-up outcome
+respiratory_distress_due_to_fluid,respiratory distress due to fluid,0=No; 1=Yes,Follow-up outcome
+severe_bleeding,severe bleeding,0=No; 1=Yes,Follow-up outcome
+severe_organ_impairment,severe organ impairment,0=No; 1=Yes,Follow-up outcome
+severe_dengue,severe dengue,0=No; 1=Yes,Follow-up outcome
+hospitalised,hospitalised,0=No; 1=Yes,Follow-up outcome
+icu_admission,icu admission,0=No; 1=Yes,Follow-up outcome
+in_hospital_death,in hospital death,0=No; 1=Yes,Follow-up outcome
+dengue_classification,WHO-inspired classification using captured signs only,Category,Derived outcome
+length_of_stay_days,Hospital stay; zero for non-admitted,days,Follow-up outcome

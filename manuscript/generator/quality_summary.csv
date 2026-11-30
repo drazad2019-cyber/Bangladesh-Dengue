@@ -1,0 +1,10 @@
+metric,value
+records,100000
+variables,45
+missing_cells,0
+unique_ids,100000
+severe_dengue,5991
+hospitalised,39203
+icu_admission,2400
+in_hospital_death,234
+warning_sign_at_presentation,56376
