@@ -21,4 +21,13 @@ The development, validation and held-out test cohorts contain 60,000, 20,000 and
 ## Repository contents
 
 - [Dataset documentation and generator](dataset/README.txt)
+- [Synthetic dataset archive parts](dataset/archive-parts)
 - [FARE manuscript and supplementary LaTeX sources](manuscript/README.md)
+
+## Extract the synthetic dataset
+
+After cloning the repository, run this command from its root with Python 3. It reassembles the original archive, verifies its SHA-256 checksum and extracts the CSV and supporting files to `dataset/`.
+
+```console
+python dataset/extract_dataset.py
+```
